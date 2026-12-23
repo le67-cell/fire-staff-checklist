@@ -1,0 +1,1056 @@
+/* ==========================================================================
+   大隊幕僚 10 步驟救災檢核表 — 戰術高對比儀表板風格 (Tactical ICS)
+   預設：深色夜間高對比 | 切換：日間強光純白高對比
+   ========================================================================== */
+
+:root {
+  --bg: #0b0f14;
+  --surface: #141b24;
+  --surface-elevated: #1c2532;
+  --surface-done: #0f151d;
+  --border: #334155;
+  --border-strong: #475569;
+  --text: #f8fafc;
+  --text-sub: #cbd5e1;
+  --text-muted: #94a3b8;
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.16);
+  --warn: #f59e0b;
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --ok: #22c55e;
+  --ok-bg: rgba(34, 197, 94, 0.16);
+  --info: #38bdf8;
+  --role-accent: #ef4444;
+  --role-accent-text: #ffffff;
+
+  --font-title: 18px;
+  --font-sub: 14px;
+  --font-step: 14px;
+  --font-badge: 12px;
+
+  --bottom-nav-h: 68px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+/* 日間強光高對比模式 */
+html[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --surface-elevated: #f1f5f9;
+  --surface-done: #f1f5f9;
+  --border: #475569;
+  --border-strong: #0f172a;
+  --text: #09090b;
+  --text-sub: #27272a;
+  --text-muted: #52525b;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --ok: #15803d;
+  --ok-bg: #dcfce7;
+  --info: #0369a1;
+}
+
+/* 特大字體模式（雨天隔防水袋專用） */
+html[data-font="xl"] {
+  --font-title: 21px;
+  --font-sub: 16px;
+  --font-step: 16px;
+  --font-badge: 13px;
+}
+
+/* 純精簡模式：隱藏副說明，只留 1 行大字主標 */
+html[data-compact="true"] .item-sub {
+  display: none;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC",
+    "Microsoft JhengHei", sans-serif;
+  line-height: 1.35;
+  overscroll-behavior-y: contain;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--info);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* -------------------- 頂部工具列 -------------------- */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-bottom: 2px solid var(--border);
+  padding: calc(8px + var(--safe-top)) 12px 8px;
+}
+
+.top-bar-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.brand-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--role-accent);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-pill {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.icon-pill[aria-pressed="true"] {
+  border-color: var(--info);
+  background: var(--surface-elevated);
+  color: var(--info);
+}
+
+/* -------------------- LINE 內建瀏覽器警告橫幅 -------------------- */
+.line-banner {
+  max-width: 680px;
+  margin: 8px auto 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--warn);
+  background: var(--warn-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.line-banner-close {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 8px;
+  border: 2px solid var(--warn);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* -------------------- 鎖定防誤觸橫幅 -------------------- */
+.lock-banner {
+  position: sticky;
+  top: calc(62px + var(--safe-top));
+  z-index: 25;
+  background: var(--warn);
+  color: #0b0f14;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 2px solid #0b0f14;
+}
+
+.lock-banner-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #0b0f14;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* -------------------- 主容器 -------------------- */
+.app-main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 12px 12px calc(var(--bottom-nav-h) + var(--safe-bottom) + 28px);
+}
+
+/* -------------------- 職位首頁選單 (11 角色 ICS 4 群) -------------------- */
+.picker-header {
+  margin-bottom: 14px;
+}
+
+.picker-title {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.picker-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-sub);
+}
+
+.role-group {
+  margin-bottom: 16px;
+}
+
+.role-group-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  margin: 0 0 8px 2px;
+}
+
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.role-card {
+  min-height: 76px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  border-left: 7px solid var(--card-accent, var(--role-accent));
+  background: var(--surface);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  transition: transform 0.08s ease;
+}
+
+.role-card:active {
+  transform: scale(0.98);
+}
+
+.role-card.is-active {
+  border-color: var(--card-accent, var(--role-accent));
+  background: var(--surface-elevated);
+}
+
+.role-card-name {
+  font-size: 17px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.role-card-callsign {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.role-card-prog {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.role-card-prog.has-overdue {
+  color: var(--danger);
+}
+
+/* -------------------- 職位識別橫幅 -------------------- */
+.role-banner {
+  border-radius: 14px;
+  border: 2px solid var(--role-accent);
+  border-top: 8px solid var(--role-accent);
+  background: var(--surface);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.role-banner-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.role-banner-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.role-banner-callsign {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--role-accent);
+  color: var(--role-accent-text);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.role-banner-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+.switch-role-btn {
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface-elevated);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.progress-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.progress-overdue-pill {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--danger);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.progress-track {
+  margin-top: 6px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--ok);
+  width: 0%;
+  transition: width 0.18s ease;
+}
+
+/* -------------------- 快速控制條（雨天防呆大按鈕） -------------------- */
+.control-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ctrl-btn {
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ctrl-btn[aria-pressed="true"] {
+  border-color: var(--info);
+  background: var(--surface-elevated);
+  color: var(--info);
+}
+
+.ctrl-btn.is-lock[aria-pressed="true"] {
+  border-color: var(--warn);
+  background: var(--warn);
+  color: #0b0f14;
+}
+
+/* -------------------- 大隊長 6 步閉環與 5 問收合條 -------------------- */
+.doctrine-box {
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.doctrine-toggle {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-sub);
+  text-align: left;
+}
+
+.doctrine-body {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.loop-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.loop-step {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.five-q-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  color: var(--text-sub);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* -------------------- 步驟分組與檢核卡片 -------------------- */
+.step-section {
+  margin-bottom: 16px;
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+  font-size: var(--font-step);
+  font-weight: 900;
+  color: var(--text-sub);
+}
+
+.step-count {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.check-card {
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  border-left: 6px solid var(--border-strong);
+  background: var(--surface);
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: opacity 0.12s ease, border-color 0.12s ease;
+}
+
+.check-card.is-aar {
+  border-left-color: var(--danger);
+}
+
+.check-card.is-periodic {
+  border-left-color: var(--info);
+}
+
+.check-card.is-overdue {
+  border-color: var(--danger);
+  border-left-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.check-card.is-done {
+  border-color: var(--border);
+  border-left-color: var(--ok);
+  background: var(--surface-done);
+  opacity: 0.62;
+}
+
+.check-card.is-periodic.is-done {
+  opacity: 0.9;
+}
+
+.check-card.is-done.is-overdue,
+.check-card.is-periodic.is-done.is-overdue {
+  opacity: 1;
+  border-color: var(--danger);
+  border-left-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.check-card:disabled {
+  cursor: not-allowed;
+}
+
+.check-box {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 3px solid var(--border-strong);
+  background: var(--bg);
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.check-card.is-done .check-box {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #0b0f14;
+}
+
+.check-card.is-periodic .check-box {
+  border-color: var(--info);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.check-card.is-periodic.is-done .check-box {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #0b0f14;
+}
+
+.check-card.is-overdue .check-box,
+.check-card.is-periodic.is-done.is-overdue .check-box {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: var(--font-badge);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.badge-duty-main {
+  background: var(--role-accent);
+  color: var(--role-accent-text);
+}
+
+.badge-duty-sub {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-sub);
+}
+
+.badge-aar {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.badge-periodic {
+  background: var(--surface-elevated);
+  border: 1px solid var(--info);
+  color: var(--info);
+}
+
+.badge-overdue {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.badge-time {
+  margin-left: auto;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok);
+  color: var(--ok);
+  white-space: nowrap;
+}
+
+.badge-time-hint {
+  margin-left: auto;
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.item-title {
+  font-size: var(--font-title);
+  font-weight: 900;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.check-card.is-done:not(.is-periodic):not(.is-overdue) .item-title {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.item-sub {
+  margin-top: 4px;
+  font-size: var(--font-sub);
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.periodic-status {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.check-card.is-overdue .periodic-status {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+.periodic-cta {
+  color: var(--info);
+}
+
+.check-card.is-overdue .periodic-cta {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* -------------------- 清單底部操作列（複製摘要＋重置） -------------------- */
+.footer-actions {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.action-btn {
+  min-height: 54px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface-elevated);
+  font-size: 15px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.action-btn.is-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.empty-state {
+  padding: 28px 16px;
+  text-align: center;
+  border-radius: 12px;
+  border: 2px dashed var(--ok);
+  background: var(--ok-bg);
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--ok);
+}
+
+/* -------------------- 突發狀況頁 (5 情境) -------------------- */
+.section-head {
+  margin: 0 0 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.section-head h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.section-head span {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.emg-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.emg-chip {
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 800;
+  flex: 1 1 calc(50% - 8px);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.emg-chip.is-selected {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.emg-detail-card {
+  border-radius: 14px;
+  border: 2px solid var(--danger);
+  background: var(--surface);
+  padding: 14px;
+}
+
+.emg-detail-title {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--danger);
+}
+
+.emg-detail-trigger {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.emg-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.emg-action {
+  padding: 12px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface-elevated);
+}
+
+.emg-action.is-mine {
+  border-color: var(--role-accent);
+  border-left: 7px solid var(--role-accent);
+  background: var(--bg);
+}
+
+.emg-action-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.emg-role-tag {
+  font-size: 13px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
+.emg-action.is-mine .emg-role-tag {
+  background: var(--role-accent);
+  border-color: var(--role-accent);
+  color: var(--role-accent-text);
+}
+
+.mine-pill {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--warn);
+}
+
+.emg-action-title {
+  font-size: var(--font-title);
+  font-weight: 900;
+}
+
+.emg-action-sub {
+  margin-top: 3px;
+  font-size: var(--font-sub);
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+/* -------------------- 交接班清點頁 -------------------- */
+.handover-meta {
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.handover-meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.handover-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+/* -------------------- 底部三 Tab 拇指操作列 -------------------- */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: var(--bg);
+  border-top: 2px solid var(--border-strong);
+  padding-bottom: var(--safe-bottom);
+}
+
+.bottom-nav-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: var(--bottom-nav-h);
+}
+
+.nav-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-muted);
+  border-top: 4px solid transparent;
+  padding: 4px 4px;
+}
+
+.nav-tab.is-active {
+  color: var(--text);
+  background: var(--surface);
+  border-top-color: var(--role-accent);
+}
+
+.nav-tab[data-tab="emergency"].is-active {
+  border-top-color: var(--danger);
+  color: var(--danger);
+}
+
+.nav-tab[data-tab="handover"].is-active {
+  border-top-color: var(--ok);
+  color: var(--ok);
+}
+
+.nav-tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -------------------- 二段確認對話框（防雨滴誤觸） -------------------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 380px;
+  border-radius: 16px;
+  border: 3px solid var(--danger);
+  background: var(--bg);
+  padding: 20px;
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--danger);
+}
+
+.modal-desc {
+  margin: 0 0 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-btn {
+  min-height: 54px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 900;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.modal-btn.is-confirm-danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #ffffff;
+}
+
+/* -------------------- 提示吐司 -------------------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 16px);
+  transform: translateX(-50%);
+  z-index: 70;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: 2px solid var(--ok);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+}

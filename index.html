@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark" data-font="normal" data-compact="false">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0B0F14" id="theme-color-meta" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="幕僚檢核表" />
+    <title>大隊幕僚 10 步驟救災檢核表</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- 頂部工具列 -->
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <button
+          type="button"
+          class="brand-btn"
+          id="brand-home-btn"
+          aria-label="切換幕僚職位"
+        >
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-title">幕僚10步驟</span>
+        </button>
+
+        <div class="top-tools">
+          <button
+            type="button"
+            class="icon-pill"
+            id="font-toggle-btn"
+            aria-pressed="false"
+            aria-label="切換特大字體"
+          >
+            大字
+          </button>
+          <button
+            type="button"
+            class="icon-pill"
+            id="theme-toggle-btn"
+            aria-pressed="false"
+            aria-label="切換日間高對比模式"
+          >
+            日間
+          </button>
+        </div>
+      </div>
+
+      <!-- LINE 內建瀏覽器警告 -->
+      <div class="line-banner hidden" id="line-banner" role="alert">
+        <span>
+          偵測到 LINE 內建瀏覽器：請改用 Safari／Chrome 開啟並「加入主畫面」，才支援離線與防資料遺失。
+        </span>
+        <button
+          type="button"
+          class="line-banner-close"
+          id="line-banner-close"
+          aria-label="關閉提示"
+        >
+          ✕
+        </button>
+      </div>
+    </header>
+
+    <!-- 防誤觸鎖定提示條 -->
+    <div class="lock-banner hidden" id="lock-banner" role="status">
+      <span>🔒 防雨滴誤觸鎖定中（僅閱讀）</span>
+      <button type="button" class="lock-banner-btn" id="unlock-btn">
+        解除鎖定
+      </button>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="app-main" id="app-main">
+      <!-- 檢視 1：職位選擇頁 -->
+      <section id="view-picker" class="hidden" aria-label="選擇幕僚職位">
+        <div class="picker-header">
+          <h1 class="picker-title">選擇本次執勤職位</h1>
+          <p class="picker-sub">
+            點擊即進入該職位專屬 10 步驟清單，下次開啟自動記憶。
+          </p>
+        </div>
+        <div id="role-groups-container"></div>
+      </section>
+
+      <!-- 檢視 2：目前職位檢核清單 -->
+      <section id="view-role" class="hidden" aria-label="職位救災檢核清單">
+        <div class="role-banner" id="role-banner">
+          <div class="role-banner-top">
+            <div>
+              <h1 class="role-banner-title" id="role-title"></h1>
+              <span class="role-banner-callsign" id="role-callsign"></span>
+              <p class="role-banner-note" id="role-note"></p>
+            </div>
+            <button
+              type="button"
+              class="switch-role-btn"
+              id="switch-role-btn"
+            >
+              切換職位
+            </button>
+          </div>
+          <div class="progress-row tabular">
+            <span id="role-progress-text">0 / 0 完成</span>
+            <span
+              id="role-overdue-pill"
+              class="progress-overdue-pill hidden"
+            ></span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="role-progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- 雨天／指揮站快速控制條 -->
+        <div class="control-strip">
+          <button
+            type="button"
+            class="ctrl-btn"
+            id="filter-undone-btn"
+            aria-pressed="false"
+          >
+            僅看未完成
+          </button>
+          <button
+            type="button"
+            class="ctrl-btn"
+            id="compact-toggle-btn"
+            aria-pressed="false"
+          >
+            純精簡大字
+          </button>
+          <button
+            type="button"
+            class="ctrl-btn is-lock"
+            id="lock-toggle-btn"
+            aria-pressed="false"
+          >
+            🔒 防誤觸鎖定
+          </button>
+          <button
+            type="button"
+            class="ctrl-btn"
+            id="wakelock-btn"
+            aria-pressed="false"
+          >
+            ☀️ 螢幕常亮
+          </button>
+        </div>
+
+        <!-- 大隊長 6 步閉環 & 5 問（預設收合） -->
+        <div class="doctrine-box">
+          <button
+            type="button"
+            class="doctrine-toggle"
+            id="doctrine-toggle-btn"
+            aria-expanded="false"
+          >
+            <span>大隊長 6 步閉環 ＆ 5 個自問</span>
+            <span id="doctrine-arrow">展開 ▾</span>
+          </button>
+          <div class="doctrine-body hidden" id="doctrine-body">
+            <div class="loop-flow" id="closed-loop-flow"></div>
+            <ol class="five-q-list" id="five-q-list"></ol>
+          </div>
+        </div>
+
+        <!-- 步驟檢核項目清單 -->
+        <div id="role-checklist-container"></div>
+
+        <!-- 底部動作列 -->
+        <div class="footer-actions">
+          <button type="button" class="action-btn" id="copy-role-summary-btn">
+            複製交接摘要
+          </button>
+          <button
+            type="button"
+            class="action-btn is-danger"
+            id="reset-role-btn"
+          >
+            重置本場出勤
+          </button>
+        </div>
+      </section>
+
+      <!-- 檢視 3：突發狀況 5 情境 -->
+      <section id="view-emergency" class="hidden" aria-label="突發狀況快查">
+        <div class="section-head">
+          <h1>突發狀況快查</h1>
+          <span id="emg-current-role-hint"></span>
+        </div>
+        <div class="emg-selector" id="emg-selector"></div>
+        <div id="emg-detail-container"></div>
+      </section>
+
+      <!-- 檢視 4：交接班幕僚裝備清點 -->
+      <section id="view-handover" class="hidden" aria-label="交接班裝備清點">
+        <div class="section-head">
+          <h1>交接班幕僚清點</h1>
+          <span id="handover-date-label" class="tabular"></span>
+        </div>
+
+        <div class="handover-meta">
+          <div class="handover-meta-top tabular">
+            <span id="handover-progress-text">0 / 9 完成</span>
+            <span id="handover-last-time"></span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="handover-progress-fill"></div>
+          </div>
+          <p class="handover-note">
+            僅列幕僚專屬指揮站裝備與代理確認，不重複消防車例行點檢。
+          </p>
+        </div>
+
+        <div class="item-list" id="handover-list-container"></div>
+
+        <div class="footer-actions">
+          <button
+            type="button"
+            class="action-btn"
+            id="copy-handover-summary-btn"
+          >
+            複製清點回報
+          </button>
+          <button
+            type="button"
+            class="action-btn is-danger"
+            id="reset-handover-btn"
+          >
+            重置本日清點
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部三 Tab 拇指操作列 -->
+    <nav class="bottom-nav" aria-label="主導覽">
+      <div class="bottom-nav-inner">
+        <button
+          type="button"
+          class="nav-tab is-active"
+          data-tab="role"
+          id="nav-tab-role"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="4" y="3" width="16" height="18" rx="2" />
+            <path d="M8 9h8M8 13h8M8 17h5" />
+          </svg>
+          <span class="nav-tab-label" id="nav-role-label">選擇職位</span>
+        </button>
+
+        <button
+          type="button"
+          class="nav-tab"
+          data-tab="emergency"
+          id="nav-tab-emergency"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span class="nav-tab-label">突發狀況</span>
+        </button>
+
+        <button
+          type="button"
+          class="nav-tab"
+          data-tab="handover"
+          id="nav-tab-handover"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+          <span class="nav-tab-label">交接清點</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 二段確認重置對話框（防雨滴誤觸） -->
+    <div
+      class="modal-backdrop hidden"
+      id="confirm-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="modal-box">
+        <h2 class="modal-title" id="modal-title">確認重置？</h2>
+        <p class="modal-desc" id="modal-desc"></p>
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="modal-btn is-confirm-danger"
+            id="modal-confirm-btn"
+          >
+            確認清空
+          </button>
+          <button type="button" class="modal-btn" id="modal-cancel-btn">
+            取消返回
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 狀態通知吐司 -->
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
